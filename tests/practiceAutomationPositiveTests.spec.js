@@ -133,7 +133,29 @@ test.beforeEach(async ({page}) => {
     });
 
     
+    test('Slider test(evaluate)', async ({ page }) => {
+        const goToSlider = page.getByRole('link', { name: 'Sliders'});
+        await goToSlider.click();
 
+        await page.getByRole('slider').evaluate((element) => {   // 
+            element.value = 50;
+            element.dispatchEvent(new Event('input', { bubbles: true}));
+            element.dispatchEvent(new Event('change', { bubbles: true}));
+        })
+
+        await expect(page.getByRole('slider')).toHaveValue('50');
+    });
+
+    test('Slider test(keyboard', async ({ page }) => {
+        const goToSlider = page.getByRole('link', { name: 'Sliders'});
+        await goToSlider.click();
+
+        const slider = page.getByRole('slider');
+        await slider.click();
+        await slider.press('End');
+
+        await expect(slider).toHaveValue('100');
+    });
 
 
 
