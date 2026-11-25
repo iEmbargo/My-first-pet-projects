@@ -1,0 +1,142 @@
+import { test,  expect } from '@playwright/test';
+
+test.beforeEach(async ({page}) => {
+    await page.goto('https://practice-automation.com/');
+})
+
+    test('JavaScript Delays', async ({ page }) => {
+
+        const delayLink = page.getByRole('link', { name: 'JavaScript Delays'});
+        await delayLink.click();
+
+        const startButton = page.getByRole('button', { name: 'Start'});
+        await startButton.click();
+
+        await expect(page.getByText('Liftoff!')).toBeVisible({ timeout: 10000 });
+    });
+
+    test('Form fields', async ({ page }) => {
+
+        const formField = page.getByRole('link', { name: 'Form Fields'});
+        await formField.click();
+
+        const labelOfName = page.getByTestId('name-input');
+        await labelOfName.fill('Roman');
+        await expect(labelOfName).toHaveValue('Roman');
+
+        const labelOfPassword = page.getByText('Password');
+        await labelOfPassword.fill('qwerty');
+        await expect(labelOfPassword).toHaveValue('qwerty');
+        
+        await page.getByLabel('Water').check();
+        await expect(page.getByLabel('Water')).toBeChecked();
+        await page.getByLabel('Coffee').check();
+        await expect(page.getByLabel('Coffee')).toBeChecked();
+        await expect(page.getByLabel('Milk')).not.toBeChecked();
+
+        await page.getByLabel('Green').check();
+        await expect(page.getByLabel('Green')).toBeChecked();
+        await page.getByLabel('#FFC0CB').check();
+        await expect(page.getByLabel('Green')).not.toBeChecked();
+        await expect(page.getByLabel('#FFC0CB')).toBeChecked();
+
+
+        const selectLike = page.getByTestId('automation');
+        await selectLike.selectOption('yes');
+        await expect(selectLike).toHaveValue('yes');
+
+        const listOfTools = page.getByText('Selenium Playwright');
+        await expect(listOfTools).toBeVisible();
+        await listOfTools.selectText();
+
+        const email = page.getByTestId('email');
+        await email.fill('example@gmail.com');
+        await expect(email).toHaveValue('example@gmail.com');
+
+        const messageField = page.getByTestId('message');
+        await messageField.fill("Hello, i'm studying automation tools. It's actually feel interesting so i enjoy it. I'm doing my best and trying to get hire to my first job as a AQA");
+
+        const submitButton = page.getByRole('button', { name: 'Submit'});
+        await submitButton.click();
+
+        
+    });
+
+    test('Alert Popups', async ({ page }) => {
+        const goToPopups = page.getByRole('link', { name: 'Popups'});
+        await goToPopups.click();
+
+        page.once('dialog', async (dialog) => {  
+            expect(dialog.message()).toBe('Hi there, pal!');
+            await dialog.accept();
+        });
+
+        await page.getByRole('button', { name: 'Alert Popup'}).click();
+
+    });
+
+    test('Confirm Popup accept', async ({ page }) => {
+        const goToPopups = page.getByRole('link', { name: 'Popups'});
+        await goToPopups.click();
+
+        page.once('dialog', async (dialog) => {
+            expect(dialog.type()).toBe('confirm');
+            await dialog.accept();
+        });
+
+        await page.getByRole('button', { name: 'Confirm Popup'}).click();
+
+        await expect(page.getByText('OK it is!')).toBeVisible();
+    });
+
+    test('Confirm Popup decline', async ({ page }) => {
+        const goToPopups = page.getByRole('link', { name: 'Popups'});
+        await goToPopups.click();
+
+        page.once('dialog', async (dialog) => {
+            expect(dialog.type()).toBe('confirm');
+            await dialog.dismiss();
+        });
+
+        await page.getByRole('button', { name: 'Confirm Popup'}).click();
+
+        await expect(page.getByText('Cancel it is!')).toBeVisible();
+    });
+
+    test('Prompt Popup accept', async ({ page }) => {
+        const goToPopups = page.getByRole('link', { name: 'Popups'});
+        await goToPopups.click();
+
+        page.once('dialog', async (dialog) => {
+            expect(dialog.type()).toBe('prompt');
+            await dialog.accept('Roman');
+        });
+
+        await page.getByRole('button', { name: 'Prompt Popup'}).click();
+
+        await expect(page.getByText('Nice to meet you, Roman!')).toBeVisible();
+    });
+
+
+    test('Prompt Popup dismiss', async ({ page }) => {
+        const goToPopups = page.getByRole('link', { name: 'Popups'});
+        await goToPopups.click();
+
+        page.once('dialog', async (dialog) => {
+            expect(dialog.type()).toBe('prompt');
+            await dialog.dismiss();
+        });
+
+        await page.getByRole('button', { name: 'Prompt Popup'}).click();
+
+        await expect(page.getByText('Fine, be that way...')).toBeVisible();
+    });
+
+    
+
+
+
+
+
+
+    
