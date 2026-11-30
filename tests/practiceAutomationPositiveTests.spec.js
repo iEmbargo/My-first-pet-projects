@@ -157,7 +157,64 @@ test.beforeEach(async ({page}) => {
         await expect(slider).toHaveValue('100');
     });
 
+    test('Calendars', async ({ page }) => {
+        await page.getByRole('link', { name: 'Calendars'}).click();
 
+        await page.waitForLoadState('networkidle'); // Не рекомендуется использовать 'networkidle' документацией!!!
+
+        const input = page.getByLabel('Select or enter a date');
+        await input.click();
+        
+        const picker = page.locator('.dp-cal');
+        await expect(picker).toBeVisible();
+
+        const targetMonth = 'December';
+        const targetYear = '2026';
+
+        for (let i = 0; i < 24; i++) {
+            const month = await picker.locator('.dp-cal-month').innerText();
+            const year = await picker.locator('.dp-cal-year').innerText();
+            if (month === targetMonth && year === targetYear) break;
+            await picker.getByRole('button', { name: 'Next Month' }).click();
+        }
+
+        await picker.getByRole('button', { name: /Dec 15 2026/ }).click();
+        await expect(input).toHaveValue('2026-12-15');
+       
+        
+    });
+
+    test('Calendars another way', async ({ page }) => {
+        //await page.getByRole('link', { name: 'Calendars'}).click();
+        //await page.waitForLoadState('load');
+        await page.goto('https://practice-automation.com/calendars/');
+
+        const input = page.getByLabel('Select or enter a date');
+        await input.click();
+
+        const picker = page.locator('.dp-cal');
+        await expect(picker).toBeVisible();
+
+        const targetMonth = 'August';
+        const targetYear = '2003';
+
+        let isTarget = false;
+        while (!isTarget) {
+            const month = await picker.locator('.dp-cal-month').innerText();
+            const year = await picker.locator('.dp-cal-year').innerText();
+            if (month === targetMonth && year === targetYear) {
+                 isTarget = true;
+            } else {
+                await picker.getByRole('button', { name: 'Previous Month'}).click();
+            }
+            
+            
+        }
+
+        await picker.getByRole('button', { name: /Aug 15 2003/ }).click();
+        await expect(input).toHaveValue('2003-08-15');
+
+    })
 
 
 
