@@ -161,6 +161,11 @@ test.beforeEach(async ({page}) => {
         await page.getByRole('link', { name: 'Calendars'}).click();
 
         await page.waitForLoadState('networkidle'); // Не рекомендуется использовать 'networkidle' документацией!!!
+        // Здесь один из подводных камней в том, что при переходе на другую страницу через простой клик, Плэйврайт не дожидался полной загрузки
+        // необходимых элементов, из-за чего при клике на поле календаря виджет не появлялся, т.к. обработчик не успевал прогрузиться.
+        // Решение: использовать goto - в нём по умолчанию есть свойство waitUntil: 'load', использовать waitForLoadState('load')
+        // Но лучше использовать web-first проверки, которые автоматом повторяются, пока не будет выполнено условие или не истечёт тайм-аут.
+
 
         const input = page.getByLabel('Select or enter a date');
         await input.click();
@@ -187,6 +192,7 @@ test.beforeEach(async ({page}) => {
     test('Calendars another way', async ({ page }) => {
         //await page.getByRole('link', { name: 'Calendars'}).click();
         //await page.waitForLoadState('load');
+
         await page.goto('https://practice-automation.com/calendars/');
 
         const input = page.getByLabel('Select or enter a date');
@@ -214,7 +220,44 @@ test.beforeEach(async ({page}) => {
         await picker.getByRole('button', { name: /Aug 15 2003/ }).click();
         await expect(input).toHaveValue('2003-08-15');
 
-    })
+    });
+
+    test('Modals', async ({ page }) => {
+        
+        await test.step('Go to modal page', async () => {
+            const goToModals = page.getByRole('link', { name: 'Modals'});
+            await goToModals.click();
+            await page.waitForLoadState('load');
+        });
+            
+        await test.step('Simple modal', async () => {
+            await expect(page.locator('#pum-1318')).not.toBeVisible()
+            await page.getByRole('button', { name: 'Simple Modal'}).click();
+            await expect(page.locator('#pum-1318')).toBeVisible();
+            await page.getByRole('button', { name: 'Close'}).click();
+            await expect(page.locator('#pum-1318')).toBeHidden();
+        });
+            
+        await test.step('Form modal', async () => {
+            await expect(page.locator('#pum-674')).toBeHidden();
+            await page.getByRole('button', { name: 'Form Modal'}).click();
+            await expect(page.locator('#pum-674')).toBeVisible();
+            await page.getByLabel('Name').fill('Jack');
+            await page.getByLabel('Email').fill('example@gmail.com');
+            await page.getByLabel('Message').fill('Hello, world!');
+            await page.getByRole('button', { name: 'Submit'}).click();
+            
+            await page.getByRole('button', { name: 'Back'}).click();
+            await expect(page.getByLabel('Name')).toHaveValue('');
+            await expect(page.getByLabel('Email')).toHaveValue('');
+            await expect(page.getByLabel('Message')).toHaveText('');
+
+            await page.getByRole('button', { name: 'Close'}).click();
+            await expect(page.locator('#pum-674')).toBeHidden();
+        });
+            
+        
+    });
 
 
 
