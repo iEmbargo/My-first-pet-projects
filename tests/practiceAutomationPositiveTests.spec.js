@@ -1,7 +1,7 @@
 import { test,  expect } from '@playwright/test';
 
 test.beforeEach(async ({page}) => {
-    await page.goto('https://practice-automation.com/');
+    await page.goto('https://practice-automation.com/', { waitUntil: 'domcontentloaded'});
 })
 
     test('JavaScript Delays', async ({ page }) => {
@@ -257,6 +257,39 @@ test.beforeEach(async ({page}) => {
         });
             
         
+    });
+
+    test('Tables', async ({ page }) => {
+
+        await test.step('Go to tables', async () => {
+            const goToTables = page.getByRole('link', { name: 'Tables'});
+            await goToTables.click();
+            await expect(page.getByRole('heading', { name: 'Tables'})).toBeVisible(); //web-first проверка - ожидание, пока заголовок станет видимым. Это убирает зависимость от ожидания полной загрузки страницы
+        });
+
+        await test.step('Simple table', async () => {
+            const simpleTable = page.locator('.wp-block-table table');
+            const orangesRow = simpleTable.getByRole('row').filter({ hasText: 'Oranges'});
+            await expect(orangesRow).toContainText('$3.99'); // Проходит, но ненадёжно - если цена станет, например, отрицательна, то тест пройдёт
+            await expect(orangesRow.getByRole('cell')).toHaveText(['Oranges', '$3.99']); // Предпочтително. Спускаемся на уровень ниже, к ячейкам(<td>), toHaveText принимает массив со значениями ячеек и сравнивает с указанными
+
+            const laptopRow = simpleTable.getByRole('row').filter({ hasText: 'Laptop' });
+            await expect(laptopRow.getByRole('cell')).toHaveText(['Laptop', '$1200.00']);
+
+            const marblesRow = simpleTable.getByRole('row').filter({ hasText: 'Marbles' });
+            await expect(marblesRow.getByRole('cell')).toHaveText(['Marbles', '$1.25']);
+        });
+
+        await test.step('Sortable table, Search positive test', async () => {
+            const sortableTable = page.locator('#tablepress-1');
+            const searchInput = page.getByLabel('Search:');
+            const dataRow = sortableTable.locator('tbody tr');
+
+            await searchInput.fill('United');
+            await expect(dataRow).toHaveCount(2);
+            await expect(dataRow).toContainText(['United States', 'United Kingdom']);
+        });
+
     });
 
 
