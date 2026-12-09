@@ -259,7 +259,7 @@ test.beforeEach(async ({page}) => {
         
     });
 
-    test('Tables', async ({ page }) => {
+    test('Simple Table', async ({ page }) => {
 
         await test.step('Go to tables', async () => {
             const goToTables = page.getByRole('link', { name: 'Tables'});
@@ -279,7 +279,16 @@ test.beforeEach(async ({page}) => {
             const marblesRow = simpleTable.getByRole('row').filter({ hasText: 'Marbles' });
             await expect(marblesRow.getByRole('cell')).toHaveText(['Marbles', '$1.25']);
         });
+    });
 
+    test('Sortable Table, Search positive test', async ({ page }) => {
+
+        await test.step('Go to tables', async () => {
+            const goToTables = page.getByRole('link', { name: 'Tables'});
+            await goToTables.click();
+            await expect(page.getByRole('heading', { name: 'Tables'})).toBeVisible(); //web-first проверка - ожидание, пока заголовок станет видимым. Это убирает зависимость от ожидания полной загрузки страницы
+        });
+        
         await test.step('Sortable table, Search positive test', async () => {
             const sortableTable = page.locator('#tablepress-1');
             const searchInput = page.getByLabel('Search:');
@@ -288,8 +297,123 @@ test.beforeEach(async ({page}) => {
             await searchInput.fill('United');
             await expect(dataRow).toHaveCount(2);
             await expect(dataRow).toContainText(['United States', 'United Kingdom']);
+            await searchInput.clear();
+            await expect(dataRow).toHaveCount(10);
+        });
+    });
+
+    test('Sortable Table, Search negative test', async ({ page }) => {
+        await test.step('Go to tables', async () => {
+            const goToTables = page.getByRole('link', { name: 'Tables'});
+            await goToTables.click();
+            await expect(page.getByRole('heading', { name: 'Tables'})).toBeVisible(); //web-first проверка - ожидание, пока заголовок станет видимым. Это убирает зависимость от ожидания полной загрузки страницы
         });
 
+        await test.step('Sortable table, search negative', async () => {
+            const sortableTable = page.locator('#tablepress-1');
+            const searchInput = page.getByLabel('Search:');
+            const dataRow = sortableTable.locator('tbody tr');
+
+            await searchInput.fill('dqwdqwd');
+            await expect(dataRow).toHaveText('No matching records found');
+            await expect(page.getByRole('status')).toContainText('Showing 0');
+            await searchInput.clear();
+        });
+    });
+
+    test('Sortable table, Pagination', async ({ page }) => {
+
+        await test.step('Go to tables', async () => {
+            const goToTables = page.getByRole('link', { name: 'Tables'});
+            await goToTables.click();
+            await expect(page.getByRole('heading', { name: 'Tables'})).toBeVisible(); //web-first проверка - ожидание, пока заголовок станет видимым. Это убирает зависимость от ожидания полной загрузки страницы
+        });
+
+        await test.step('Sortable table, Pagination', async () => {
+            const sortableTable = page.locator('#tablepress-1');
+            const dataRow = sortableTable.locator('tbody tr');
+            const previousButton = page.getByRole('link', { name: 'Previous'});
+            const nextButton = page.getByRole('link', { name: 'Next'});
+
+            await expect(previousButton).toBeDisabled();
+            for (let i = 1; i <= 3; i++ ) {
+                if (i === 2) {
+                    await expect(page.getByRole('status')).toContainText('Showing 11 to 20');
+                    await expect(dataRow).toHaveCount(10);
+                }
+                if (i === 3) {
+                    await expect(page.getByRole('status')).toContainText('Showing 21 to 25');
+                    await expect(dataRow).toHaveCount(5);
+                    await expect(nextButton).toBeDisabled();
+                    break;
+                }
+                await nextButton.click();
+            }
+        });
+    });
+
+    test('Sortable table, size of table', async ({ page }) => {
+
+        await test.step('Go to tables', async () => {
+            const goToTables = page.getByRole('link', { name: 'Tables'});
+            await goToTables.click();
+            await expect(page.getByRole('heading', { name: 'Tables'})).toBeVisible(); //web-first проверка - ожидание, пока заголовок станет видимым. Это убирает зависимость от ожидания полной загрузки страницы
+        });
+
+        await test.step('Sortable table, size of table', async () => {
+            const valuesPerPage = page.getByRole('combobox', { name: 'entries per page'});
+            const previousButton = page.getByRole('link', { name: 'Previous'});
+            const nextButton = page.getByRole('link', { name: 'Next'});
+            const sortableTable = page.locator('#tablepress-1');
+            const dataRow = sortableTable.locator('tbody tr');
+
+            await valuesPerPage.selectOption('25');
+            await expect(dataRow).toHaveCount(25);
+            await expect(previousButton).toBeDisabled();
+            await expect(nextButton).toBeDisabled();
+
+            await valuesPerPage.selectOption('50');
+            await expect(dataRow).toHaveCount(25);
+            await expect(previousButton).toBeDisabled();
+            await expect(nextButton).toBeDisabled();
+
+            await valuesPerPage.selectOption('100');
+            await expect(dataRow).toHaveCount(25);
+            await expect(previousButton).toBeDisabled();
+            await expect(nextButton).toBeDisabled();
+        });
+
+    });
+
+    test('Sortable table, sorting', async ({ page }) => {
+        await test.step('Go to tables', async () => {
+            const goToTables = page.getByRole('link', { name: 'Tables'});
+            await goToTables.click();
+            await expect(page.getByRole('heading', { name: 'Tables'})).toBeVisible(); //web-first проверка - ожидание, пока заголовок станет видимым. Это убирает зависимость от ожидания полной загрузки страницы
+        });
+
+        await test.step('Sorting', async () => {
+            const sortableTable = page.locator('#tablepress-1');
+            const dataRow = sortableTable.locator('tbody tr');
+            const rankSort = sortableTable.getByRole('button', { name: 'Rank'});
+            const countrySort = sortableTable.getByRole('button', { name: 'Country'});
+            const populationSort = sortableTable.getByRole('button', { name: 'Population (million)'});
+            //Для большей уверенности добавить проверку по атрибуту aria-ascending
+            await rankSort.click();
+            await expect(dataRow.first()).toContainText('India');
+            await rankSort.click();
+            await expect(dataRow.first()).toContainText('South Africa');
+
+            await countrySort.click();
+            await expect(dataRow.first()).toContainText('Bangladesh');
+            await countrySort.click();
+            await expect(dataRow.first()).toContainText('Vietnam');
+
+            await populationSort.click();
+            await expect(dataRow.first()).toContainText('South Africa');
+            await populationSort.click();
+            await expect(dataRow.first()).toContainText('India');
+        });
     });
 
 
