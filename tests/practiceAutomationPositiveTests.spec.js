@@ -336,6 +336,7 @@ test.beforeEach(async ({page}) => {
             const nextButton = page.getByRole('link', { name: 'Next'});
 
             await expect(previousButton).toBeDisabled();
+            // цикл лишний, проверка пагинации и без него
             for (let i = 1; i <= 3; i++ ) {
                 if (i === 2) {
                     await expect(page.getByRole('status')).toContainText('Showing 11 to 20');
