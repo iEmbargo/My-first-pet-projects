@@ -193,7 +193,7 @@ test.beforeEach(async ({page}) => {
         //await page.getByRole('link', { name: 'Calendars'}).click();
         //await page.waitForLoadState('load');
 
-        await page.goto('https://practice-automation.com/calendars/');
+        await page.goto('https://practice-automation.com/calendars/', {waitUntil: 'domcontentloaded'});
 
         const input = page.getByLabel('Select or enter a date');
         await input.click();
