@@ -7,11 +7,14 @@ export class TablesPage {
   // --- 1. Simple Table ---
   readonly simpleTable: Locator;
   readonly simpleTableRows: Locator;
+  readonly orangeRow: Locator;
+  readonly laptopRow: Locator;
+  readonly marblesRow: Locator;
 
   // --- 2. Sortable Table ---
   // TODO (Шаг 1): Объявите здесь readonly-поля с типом Locator для Sortable Table:
   readonly sortableTable: Locator;// - сама таблица (#tablepress-1) r
-  readonly dataRow: Locator;// - строки данных (tbody tr)
+  readonly dataRows: Locator;// - строки данных (tbody tr)
   readonly searchInput: Locator;// - поле поиска (Search:)
   readonly searchStatus: Locator; // - статус-строка (role="status")
   readonly valuesPerPage: Locator;// - выпадающий список кол-ва записей (entries per page)
@@ -20,6 +23,7 @@ export class TablesPage {
   readonly rankSort: Locator;// - кнопки и заголовки сортировки (Rank, Country, Population)
   readonly countrySort: Locator;
   readonly populationSort: Locator;
+  readonly firstRow: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -28,10 +32,13 @@ export class TablesPage {
     // Инициализация локаторов Simple Table (образец):
     this.simpleTable = page.locator('figure.wp-block-table table');
     this.simpleTableRows = this.simpleTable.getByRole('row');
+    this.orangeRow = this.simpleTableRows.filter({hasText: 'Oranges'});
+    this.laptopRow = this.simpleTableRows.filter({hasText:'Laptop'});
+    this.marblesRow = this.simpleTableRows.filter({hasText:'Marbles'});
 
     // TODO (Шаг 2): Проинициализируйте локаторы Sortable Table здесь (не забудьте про скоупинг!)
     this.sortableTable = page.locator('#tablepress-1');
-    this.dataRow = this.sortableTable.locator('tbody tr');
+    this.dataRows = this.sortableTable.locator('tbody tr');
     this.searchInput = page.getByLabel('Search:');
     this.searchStatus = page.getByRole('status');
     this.valuesPerPage = page.getByRole('combobox', { name: 'entries per page'});
@@ -40,6 +47,7 @@ export class TablesPage {
     this.rankSort = this.sortableTable.getByRole('button', { name: 'Rank'});
     this.countrySort = this.sortableTable.getByRole('button', { name: 'Country'});
     this.populationSort = this.sortableTable.getByRole('button', { name: 'Population (million)'});
+    this.firstRow = this.dataRows.first();
   }
 
   /**
@@ -68,5 +76,25 @@ export class TablesPage {
   // - async selectEntriesPerPage(value: '10' | '25' | '50' | '100'): Promise<void>
   async selectEntriesPage(value: '10' | '25' | '50' | '100'): Promise<void> {
     await this.valuesPerPage.selectOption(value);
+  }
+
+  async nextPage(): Promise<void> {
+    await this.nextButton.click();
+  }
+
+  async previousPage(): Promise<void> {
+    await this.previousButton.click();
+  }
+
+  async rankSorting(): Promise <void> {
+    await this.rankSort.click();
+  }
+
+  async countrySorting(): Promise <void> {
+    await this.countrySort.click();
+  }
+
+  async populationSorting(): Promise<void> {
+    await this.populationSort.click();
   }
 }
